@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>High School Hub — STEM Publications, Ideas, Forums & Communities</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand" onclick="switchTab('publications')">
+        <span class="brand-badge">HSH</span>
+        <div>
+          <strong>High School Hub</strong>
+          <small>highschoolhub.pages.dev</small>
+        </div>
+      </div>
+
+      <nav class="nav-links" id="mainNav">
+        <button class="nav-btn active" data-tab="publications">Publications</button>
+        <button class="nav-btn" data-tab="ideas">Ideas</button>
+        <button class="nav-btn" data-tab="forums">Forums</button>
+        <button class="nav-btn" data-tab="communities">
+          Communities <span class="pill-count" id="pendingBadge">1</span>
+        </button>
+        <button class="nav-btn admin-tab-btn" data-tab="admin">Admin</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn btn-primary" onclick="openModal('submitModal')">+ Submit Work / Idea</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero + Global Search & 6-Subject Filter Bar -->
+  <section class="controls-bar">
+    <div class="container">
+      <div class="search-row">
+        <input
+          type="text"
+          id="globalSearch"
+          placeholder="Search publications, HSA IDs, ideas, forum threads, or communities..."
+          oninput="renderAll()"
+        />
+        <select id="sortSelect" onchange="renderAll()">
+          <option value="newest">Newest First</option>
+          <option value="featured">Featured / Verified</option>
+        </select>
+      </div>
+
+      <div class="subject-bar" id="subjectBar">
+        <button class="chip active" data-subject="All">All Subjects</button>
+        <button class="chip" data-subject="Math">Math</button>
+        <button class="chip" data-subject="Physics">Physics</button>
+        <button class="chip" data-subject="Chemistry">Chemistry</button>
+        <button class="chip" data-subject="Biology">Biology</button>
+        <button class="chip" data-subject="Robotics">Robotics</button>
+        <button class="chip" data-subject="AI & Tech">AI &amp; Tech</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="container main-content">
+    <!-- TAB 1: PUBLICATIONS -->
+    <section id="tab-publications" class="tab-panel active">
+      <div class="section-header">
+        <div>
+          <h2>Open Publications Repository</h2>
+          <p>Preprints, hardware builds, datasets, and open-source tools. Open upload to the main archive.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="openModal('submitModal', 'publication')">+ Upload Publication</button>
+      </div>
+      <div id="publicationsList" class="card-grid"></div>
+    </section>
+
+    <!-- TAB 2: IDEAS PORTAL -->
+    <section id="tab-ideas" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Idea Portal &amp; Co-Author Board</h2>
+          <p>Pitch open research problems, find co-authors, or share starter datasets and hardware specs.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="openModal('submitModal', 'idea')">+ Pitch an Idea</button>
+      </div>
+      <div id="ideasList" class="card-grid"></div>
+    </section>
+
+    <!-- TAB 3: FORUMS -->
+    <section id="tab-forums" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Subject Discussion Forums</h2>
+          <p>Threaded discussions across Math, Physics, Chemistry, Biology, Robotics, and AI &amp; Tech.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="openModal('submitModal', 'thread')">+ New Thread</button>
+      </div>
+      <div id="forumsList" class="thread-list"></div>
+    </section>
+
+    <!-- TAB 4: COMMUNITIES -->
+    <section id="tab-communities" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Curated Communities</h2>
+          <p>Clubs, research pods, and labs. Publishing into a community requires approval from its owner.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-outline" onclick="openModal('requestsModal')">
+            Owner Approval Inbox (<span id="inboxCount">1</span>)
+          </button>
+          <button class="btn btn-secondary" onclick="openModal('createCommunityModal')">+ Create Community</button>
+        </div>
+      </div>
+      <div id="communitiesList" class="card-grid"></div>
+    </section>
+
+    <!-- TAB 5: MASTER ADMIN -->
+    <section id="tab-admin" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Master Admin Control Panel</h2>
+          <p>Site-wide moderation: verify records, feature work, manage communities, or remove spam.</p>
+        </div>
+        <button class="btn btn-outline" onclick="resetDemoData()">Reset Local Demo Data</button>
+      </div>
+      <div id="adminDashboard"></div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: UNIFIED SUBMIT MODAL -->
+  <div class="modal-backdrop" id="submitModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Publish to High School Archive</h3>
+        <button class="close-btn" onclick="closeModal('submitModal')">&times;</button>
+      </div>
+
+      <form id="submitForm" onsubmit="handleUnifiedSubmit(event)">
+        <label>Entry Type
+          <select id="entryType" onchange="toggleSubmitFields()">
+            <option value="publication">Publication (Preprint / Code / Hardware)</option>
+            <option value="idea">Idea Portal Card (Problem / Co-Author Request)</option>
+            <option value="thread">Forum Discussion Thread</option>
+          </select>
+        </label>
+
+        <label>Subject Domain
+          <select id="entrySubject" required>
+            <option value="Math">Math</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Biology">Biology</option>
+            <option value="Robotics">Robotics</option>
+            <option value="AI & Tech">AI &amp; Tech</option>
+          </select>
+        </label>
+
+        <label>Title
+          <input type="text" id="entryTitle" required placeholder="e.g., Low-Cost LiDAR SLAM on Raspberry Pi 5" />
+        </label>
+
+        <label>Author(s) / Handle
+          <input type="text" id="entryAuthor" required placeholder="e.g., A. Devarampati" />
+        </label>
+
+        <label id="abstractLabel">Abstract / Details
+          <textarea id="entryBody" rows="4" required placeholder="Describe your methodology, results, or problem statement..."></textarea>
+        </label>
+
+        <!-- Publication-only fields -->
+        <div id="pubOnlyFields">
+          <label>GitHub / Demo / PDF URL
+            <input type="url" id="entryLink" placeholder="https://github.com/..." />
+          </label>
+
+          <label>Attach File (PDF / ZIP — stored as metadata in v1, R2/Supabase in v2)
+            <input type="file" id="entryFile" accept=".pdf,.zip,.py,.ipynb" />
+          </label>
+
+          <label>Also Request Inclusion in a Community? (Optional — requires Owner Approval)
+            <select id="targetCommunity">
+              <option value="">None (Publish only to main Open Archive)</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Idea-only fields -->
+        <div id="ideaOnlyFields" style="display:none;">
+          <label>Collaboration Tag
+            <select id="ideaTag">
+              <option value="Looking for Co-Authors">Looking for Co-Authors</option>
+              <option value="Open Problem Pitch">Open Problem Pitch</option>
+              <option value="Dataset / Hardware Available">Dataset / Hardware Available</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('submitModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: COMMUNITY OWNER APPROVAL INBOX -->
+  <div class="modal-backdrop" id="requestsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Community Owner Approval Queue</h3>
+        <button class="close-btn" onclick="closeModal('requestsModal')">&times;</button>
+      </div>
+      <p class="muted">Review publications requesting inclusion into your communities.</p>
+      <div id="requestsList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CREATE COMMUNITY -->
+  <div class="modal-backdrop" id="createCommunityModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Create a New Community</h3>
+        <button class="close-btn" onclick="closeModal('createCommunityModal')">&times;</button>
+      </div>
+      <form onsubmit="handleCreateCommunity(event)">
+        <label>Community Name
+          <input type="text" id="commName" required placeholder="e.g., High School Autonomous Robotics Lab" />
+        </label>
+        <label>Primary Subject
+          <select id="commSubject">
+            <option value="Math">Math</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Biology">Biology</option>
+            <option value="Robotics">Robotics</option>
+            <option value="AI & Tech">AI &amp; Tech</option>
+          </select>
+        </label>
+        <label>Owner Name / Handle
+          <input type="text" id="commOwner" required placeholder="Your name or handle" />
+        </label>
+        <label>Description &amp; Submission Rules
+          <textarea id="commDesc" rows="3" required placeholder="What kind of papers/builds does this community accept?"></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('createCommunityModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Community</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: THREAD / CITATION VIEWER -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="detailTitle">Details</h3>
+        <button class="close-btn" onclick="closeModal('detailModal')">&times;</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
