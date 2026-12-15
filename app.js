@@ -122,8 +122,6 @@ async function signInWithProvider(provider) {
   }
 }
 
-}
-
 async function handleEmailLogin(e) {
   e.preventDefault();
   const email = document.getElementById("loginEmail").value.trim();
