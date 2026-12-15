@@ -112,12 +112,16 @@ function switchAuthMode(mode) {
   document.getElementById(`${mode === "reset" ? "resetPassword" : mode}Form`).style.display = "block";
 }
 
-async function signInWithGoogle() {
+async function signInWithProvider(provider) {
   const { error } = await sb.auth.signInWithOAuth({
-    provider: "google",
+    provider,
     options: { redirectTo: window.location.origin }
   });
-  if (error) document.getElementById("authFeedback").textContent = error.message;
+  if (error) {
+    document.getElementById("authFeedback").textContent = error.message;
+  }
+}
+
 }
 
 async function handleEmailLogin(e) {

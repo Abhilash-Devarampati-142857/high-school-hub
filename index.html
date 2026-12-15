@@ -151,12 +151,14 @@
         <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
       </div>
 
-      <button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:12px;" onclick="signInWithGoogle()">
-        Continue with Google
-      </button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <button type="button" class="btn btn-secondary" onclick="signInWithProvider('google')">Google</button>
+        <button type="button" class="btn btn-secondary" onclick="signInWithProvider('github')">GitHub</button>
+        <button type="button" class="btn btn-secondary" onclick="signInWithProvider('discord')">Discord</button>
+        <button type="button" class="btn btn-secondary" onclick="signInWithProvider('spotify')">Spotify</button>
+      </div>
 
       <div class="muted" style="text-align:center;">— or use Email &amp; Password —</div>
-
       <!-- Login Form -->
       <form id="loginForm" onsubmit="handleEmailLogin(event)">
         <label>Email
