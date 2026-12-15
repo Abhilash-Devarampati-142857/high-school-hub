@@ -460,3 +460,31 @@ form label {
 .admin-table th {
   background: var(--surface-2);
 }
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.user-identity {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.user-identity .u-name {
+  font-weight: 700;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.user-identity .u-handle {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-family: monospace;
+}

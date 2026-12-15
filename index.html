@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>High School Hub — STEM Publications, Ideas, Forums & Communities</title>
+  <title>High School Hub — STEM Publications, Ideas, Forums & Innovations</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -20,33 +20,35 @@
 
       <nav class="nav-links" id="mainNav">
         <button class="nav-btn active" data-tab="publications">Publications</button>
+        <button class="nav-btn" data-tab="innovations">Latest Innovations</button>
         <button class="nav-btn" data-tab="ideas">Ideas</button>
         <button class="nav-btn" data-tab="forums">Forums</button>
         <button class="nav-btn" data-tab="communities">
-          Communities <span class="pill-count" id="pendingBadge">1</span>
+          Communities <span class="pill-count" id="pendingBadge">0</span>
         </button>
-        <button class="nav-btn admin-tab-btn" data-tab="admin">Admin</button>
+        <button class="nav-btn admin-tab-btn" id="adminNavBtn" data-tab="admin" style="display:none;">Admin</button>
       </nav>
 
-      <div class="nav-actions">
-        <button class="btn btn-primary" onclick="openModal('submitModal')">+ Submit Work / Idea</button>
+      <div class="nav-actions" id="authNavArea">
+        <button class="btn btn-outline" onclick="openModal('authModal')">Sign In / Join</button>
+        <button class="btn btn-primary" onclick="requireAuthAndOpen('submitModal')">+ Submit</button>
       </div>
     </div>
   </header>
 
-  <!-- Hero + Global Search & 6-Subject Filter Bar -->
+  <!-- Global Search & 6-Subject Filter Bar -->
   <section class="controls-bar">
     <div class="container">
       <div class="search-row">
         <input
           type="text"
           id="globalSearch"
-          placeholder="Search publications, HSA IDs, ideas, forum threads, or communities..."
-          oninput="renderAll()"
+          placeholder="Search publications, HSH IDs, live innovations, ideas, threads, or communities..."
+          oninput="renderCurrentTab()"
         />
-        <select id="sortSelect" onchange="renderAll()">
+        <select id="sortSelect" onchange="renderCurrentTab()">
           <option value="newest">Newest First</option>
-          <option value="featured">Featured / Verified</option>
+          <option value="featured">Verified / Top</option>
         </select>
       </div>
 
@@ -69,38 +71,50 @@
       <div class="section-header">
         <div>
           <h2>Open Publications Repository</h2>
-          <p>Preprints, hardware builds, datasets, and open-source tools. Open upload to the main archive.</p>
+          <p>Student preprints, hardware builds, datasets, and open-source tools.</p>
         </div>
-        <button class="btn btn-secondary" onclick="openModal('submitModal', 'publication')">+ Upload Publication</button>
+        <button class="btn btn-secondary" onclick="requireAuthAndOpen('submitModal', 'publication')">+ Upload Publication</button>
       </div>
       <div id="publicationsList" class="card-grid"></div>
     </section>
 
-    <!-- TAB 2: IDEAS PORTAL -->
+    <!-- TAB 2: LATEST INNOVATIONS (MULTI-SOURCE LIVE FEED) -->
+    <section id="tab-innovations" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Latest Innovations &amp; Preprints Feed</h2>
+          <p>Live breakthroughs pulled from OpenAlex, arXiv, Europe PMC &amp; Hugging Face Daily Papers.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="loadInnovations(true)">↻ Refresh Live Feed</button>
+      </div>
+      <div id="innovationsList" class="card-grid"></div>
+    </section>
+
+    <!-- TAB 3: IDEAS PORTAL -->
     <section id="tab-ideas" class="tab-panel">
       <div class="section-header">
         <div>
           <h2>Idea Portal &amp; Co-Author Board</h2>
-          <p>Pitch open research problems, find co-authors, or share starter datasets and hardware specs.</p>
+          <p>Pitch open research problems, find co-authors, or share starter datasets.</p>
         </div>
-        <button class="btn btn-secondary" onclick="openModal('submitModal', 'idea')">+ Pitch an Idea</button>
+        <button class="btn btn-secondary" onclick="requireAuthAndOpen('submitModal', 'idea')">+ Pitch an Idea</button>
       </div>
       <div id="ideasList" class="card-grid"></div>
     </section>
 
-    <!-- TAB 3: FORUMS -->
+    <!-- TAB 4: FORUMS -->
     <section id="tab-forums" class="tab-panel">
       <div class="section-header">
         <div>
           <h2>Subject Discussion Forums</h2>
-          <p>Threaded discussions across Math, Physics, Chemistry, Biology, Robotics, and AI &amp; Tech.</p>
+          <p>Threaded STEM discussions across Math, Physics, Chemistry, Biology, Robotics, and AI &amp; Tech.</p>
         </div>
-        <button class="btn btn-secondary" onclick="openModal('submitModal', 'thread')">+ New Thread</button>
+        <button class="btn btn-secondary" onclick="requireAuthAndOpen('submitModal', 'thread')">+ New Thread</button>
       </div>
       <div id="forumsList" class="thread-list"></div>
     </section>
 
-    <!-- TAB 4: COMMUNITIES -->
+    <!-- TAB 5: COMMUNITIES -->
     <section id="tab-communities" class="tab-panel">
       <div class="section-header">
         <div>
@@ -108,33 +122,138 @@
           <p>Clubs, research pods, and labs. Publishing into a community requires approval from its owner.</p>
         </div>
         <div class="btn-group">
-          <button class="btn btn-outline" onclick="openModal('requestsModal')">
-            Owner Approval Inbox (<span id="inboxCount">1</span>)
+          <button class="btn btn-outline" onclick="requireAuthAndOpen('requestsModal')">
+            Owner Approval Inbox (<span id="inboxCount">0</span>)
           </button>
-          <button class="btn btn-secondary" onclick="openModal('createCommunityModal')">+ Create Community</button>
+          <button class="btn btn-secondary" onclick="requireAuthAndOpen('createCommunityModal')">+ Create Community</button>
         </div>
       </div>
       <div id="communitiesList" class="card-grid"></div>
     </section>
 
-    <!-- TAB 5: MASTER ADMIN -->
+    <!-- TAB 6: MASTER ADMIN -->
     <section id="tab-admin" class="tab-panel">
       <div class="section-header">
         <div>
           <h2>Master Admin Control Panel</h2>
-          <p>Site-wide moderation: verify records, feature work, manage communities, or remove spam.</p>
+          <p>Verify student records, manage publications, and moderate site content.</p>
         </div>
-        <button class="btn btn-outline" onclick="resetDemoData()">Reset Local Demo Data</button>
       </div>
       <div id="adminDashboard"></div>
     </section>
   </main>
 
-  <!-- MODAL 1: UNIFIED SUBMIT MODAL -->
+  <!-- MODAL 1: AUTH (GOOGLE OAUTH + EMAIL SIGNUP/LOGIN + FORGOT PASSWORD) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="authModalTitle">Sign In to High School Hub</h3>
+        <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
+      </div>
+
+      <button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:12px;" onclick="signInWithGoogle()">
+        Continue with Google
+      </button>
+
+      <div class="muted" style="text-align:center;">— or use Email &amp; Password —</div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleEmailLogin(event)">
+        <label>Email
+          <input type="email" id="loginEmail" required placeholder="you@example.com" />
+        </label>
+        <label>Password
+          <input type="password" id="loginPassword" required placeholder="••••••••" />
+        </label>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <button type="button" class="btn-link" onclick="switchAuthMode('forgot')">Forgot password?</button>
+          <button type="button" class="btn-link" onclick="switchAuthMode('signup')">Need an account? Sign up</button>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" onsubmit="handleEmailSignup(event)" style="display:none;">
+        <label>Full Name
+          <input type="text" id="signupFullName" required placeholder="e.g., Venkata Abhilash Devarampati" />
+        </label>
+        <label>Username (unique handle shown under your name)
+          <input type="text" id="signupUsername" required pattern="[a-zA-Z0-9_]{3,24}" placeholder="e.g., the_dull_quasar" />
+        </label>
+        <label>Email (a verification link will be sent here)
+          <input type="email" id="signupEmail" required placeholder="you@example.com" />
+        </label>
+        <label>Password (min 6 characters)
+          <input type="password" id="signupPassword" required minlength="6" placeholder="••••••••" />
+        </label>
+        <div style="text-align:right; margin-bottom:12px;">
+          <button type="button" class="btn-link" onclick="switchAuthMode('login')">Already have an account? Sign in</button>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Account &amp; Send Verification Email</button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="forgotForm" onsubmit="handleForgotPassword(event)" style="display:none;">
+        <p class="muted">Enter your recovery email and we will send you a password reset link.</p>
+        <label>Enter recovery email
+          <input type="email" id="recoveryEmail" required placeholder="you@example.com" />
+        </label>
+        <div style="text-align:right; margin-bottom:12px;">
+          <button type="button" class="btn-link" onclick="switchAuthMode('login')">Back to Sign In</button>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Send Recovery Email</button>
+      </form>
+
+      <!-- Set New Password Form (shown when user clicks recovery email link) -->
+      <form id="resetPasswordForm" onsubmit="handleUpdatePassword(event)" style="display:none;">
+        <p class="muted">Enter your new password below.</p>
+        <label>New Password (min 6 characters)
+          <input type="password" id="newPasswordInput" required minlength="6" placeholder="••••••••" />
+        </label>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Update Password</button>
+      </form>
+
+      <p id="authFeedback" class="muted" style="margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PROFILE & RESEARCHER LINKS (NAME, @USERNAME, GITHUB, ORCID, EMAIL STATUS) -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Researcher Profile &amp; Linked Accounts</h3>
+        <button class="close-btn" onclick="closeModal('profileModal')">&times;</button>
+      </div>
+      <div id="profileHeaderPreview" style="margin-bottom:14px;"></div>
+      <form onsubmit="handleSaveProfile(event)">
+        <label>Display Name
+          <input type="text" id="profFullName" required placeholder="Venkata Abhilash Devarampati" />
+        </label>
+        <label>Username (displayed below your name)
+          <input type="text" id="profUsername" required pattern="[a-zA-Z0-9_]{3,24}" placeholder="the_dull_quasar" />
+        </label>
+        <label>GitHub Username
+          <input type="text" id="profGithub" placeholder="e.g., octocat (without @ or URL)" />
+        </label>
+        <label>ORCID iD
+          <input type="text" id="profOrcid" placeholder="e.g., 0000-0002-1825-0097" />
+        </label>
+        <div class="modal-footer" style="justify-content:space-between;">
+          <button type="button" class="btn btn-danger btn-sm" onclick="handleSignOut()">Sign Out</button>
+          <div class="btn-group">
+            <button type="button" class="btn btn-outline" onclick="closeModal('profileModal')">Close</button>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: UNIFIED SUBMIT MODAL -->
   <div class="modal-backdrop" id="submitModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>Publish to High School Archive</h3>
+        <h3>Publish to High School Hub</h3>
         <button class="close-btn" onclick="closeModal('submitModal')">&times;</button>
       </div>
 
@@ -162,32 +281,26 @@
           <input type="text" id="entryTitle" required placeholder="e.g., Low-Cost LiDAR SLAM on Raspberry Pi 5" />
         </label>
 
-        <label>Author(s) / Handle
-          <input type="text" id="entryAuthor" required placeholder="e.g., A. Devarampati" />
-        </label>
-
-        <label id="abstractLabel">Abstract / Details
+        <label>Abstract / Details
           <textarea id="entryBody" rows="4" required placeholder="Describe your methodology, results, or problem statement..."></textarea>
         </label>
 
-        <!-- Publication-only fields -->
+        <label>Reference / GitHub / Paper Link (Optional)
+          <input type="url" id="entryLink" placeholder="https://..." />
+        </label>
+
         <div id="pubOnlyFields">
-          <label>GitHub / Demo / PDF URL
-            <input type="url" id="entryLink" placeholder="https://github.com/..." />
+          <label>Upload File (PDF / ZIP / Code — stored in Supabase Storage)
+            <input type="file" id="entryFile" accept=".pdf,.zip,.py,.ipynb,.md" />
           </label>
 
-          <label>Attach File (PDF / ZIP — stored as metadata in v1, R2/Supabase in v2)
-            <input type="file" id="entryFile" accept=".pdf,.zip,.py,.ipynb" />
-          </label>
-
-          <label>Also Request Inclusion in a Community? (Optional — requires Owner Approval)
+          <label>Request Inclusion in a Community? (Requires Owner Approval)
             <select id="targetCommunity">
               <option value="">None (Publish only to main Open Archive)</option>
             </select>
           </label>
         </div>
 
-        <!-- Idea-only fields -->
         <div id="ideaOnlyFields" style="display:none;">
           <label>Collaboration Tag
             <select id="ideaTag">
@@ -200,25 +313,25 @@
 
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" onclick="closeModal('submitModal')">Cancel</button>
-          <button type="submit" class="btn btn-primary">Submit</button>
+          <button type="submit" class="btn btn-primary" id="submitEntryBtn">Submit</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 2: COMMUNITY OWNER APPROVAL INBOX -->
+  <!-- MODAL 4: COMMUNITY OWNER APPROVAL INBOX -->
   <div class="modal-backdrop" id="requestsModal">
     <div class="modal">
       <div class="modal-header">
         <h3>Community Owner Approval Queue</h3>
         <button class="close-btn" onclick="closeModal('requestsModal')">&times;</button>
       </div>
-      <p class="muted">Review publications requesting inclusion into your communities.</p>
+      <p class="muted">Approve or decline publications requesting entry into communities you own.</p>
       <div id="requestsList"></div>
     </div>
   </div>
 
-  <!-- MODAL 3: CREATE COMMUNITY -->
+  <!-- MODAL 5: CREATE COMMUNITY -->
   <div class="modal-backdrop" id="createCommunityModal">
     <div class="modal">
       <div class="modal-header">
@@ -239,9 +352,6 @@
             <option value="AI & Tech">AI &amp; Tech</option>
           </select>
         </label>
-        <label>Owner Name / Handle
-          <input type="text" id="commOwner" required placeholder="Your name or handle" />
-        </label>
         <label>Description &amp; Submission Rules
           <textarea id="commDesc" rows="3" required placeholder="What kind of papers/builds does this community accept?"></textarea>
         </label>
@@ -253,7 +363,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: THREAD / CITATION VIEWER -->
+  <!-- MODAL 6: THREAD / CITATION / COMMUNITY VIEWER -->
   <div class="modal-backdrop" id="detailModal">
     <div class="modal">
       <div class="modal-header">
@@ -264,6 +374,7 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>
